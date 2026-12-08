@@ -39,7 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sha256sum signal-cli-*.tar.gz > SHA256SUMS
+          v="${{ steps.version.outputs.version }}"
+          sha256sum "signal-cli-$v.tar.gz" "signal-cli-$v-Linux-native.tar.gz" "signal-cli-$v-json-schemas.tar.gz" > SHA256SUMS
           gh release create "${{ github.ref_name }}" \
             --repo "${{ github.repository }}" \
             --title "${{ github.ref_name }}" \
