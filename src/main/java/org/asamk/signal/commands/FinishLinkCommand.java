@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Base64;
 import java.util.concurrent.TimeoutException;
 
 public class FinishLinkCommand implements JsonRpcMultiCommand<FinishLinkCommand.FinishLinkParams> {
@@ -74,10 +75,13 @@ public class FinishLinkCommand implements JsonRpcMultiCommand<FinishLinkCommand.
         }
 
         final var manager = m.getManager(identifier);
-        jsonWriter.write(new JsonFinishLink(manager.getSelfNumber(), manager.getSelfACI()));
+        final var ephemeralBackupKey = provisioningManager.getEphemeralBackupKey();
+        jsonWriter.write(new JsonFinishLink(manager.getSelfNumber(),
+                manager.getSelfACI(),
+                ephemeralBackupKey == null ? null : Base64.getEncoder().encodeToString(ephemeralBackupKey)));
     }
 
     public record FinishLinkParams(String deviceLinkUri, String deviceName) {}
 
-    private record JsonFinishLink(String number, String aci) {}
+    private record JsonFinishLink(String number, String aci, String ephemeralBackupKey) {}
 }

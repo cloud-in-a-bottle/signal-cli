@@ -140,10 +140,15 @@ Params:
 
 REQUEST: `{"jsonrpc":"2.0","method":"finishLink","id":"6","params":{"deviceLinkUri":"sgnl://linkdevice?uuid=X&pub_key=X","deviceName":"new-name"}}`
 
-RESPONSE: `{"jsonrpc":"2.0","result":{"number":null,"aci":"11111111-1111-4111-8111-111111111111"},"id":"6"}`
+RESPONSE: `{"jsonrpc":"2.0","result":{"number":null,"aci":"11111111-1111-4111-8111-111111111111","ephemeralBackupKey":"X"},"id":"6"}`
 
 The `number` field contains the phone number for a numbered account. Linking a numberless
 account uses the same QR flow; no Account Key is supplied to `finishLink`.
+
+The link advertises support for transferring the message history (link and sync), so the primary device can offer to
+send it. If it does, `ephemeralBackupKey` (base64) is the key it sent for decrypting the transfer archive, which the
+new device fetches from `GET /v1/devices/transfer_archive`; signal-cli doesn't fetch or import it. It's null if the
+primary device sent no key.
 
 == Examples
 

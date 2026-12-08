@@ -82,6 +82,7 @@ public class ProvisioningManagerImpl implements ProvisioningManager, Closeable {
     private final AccountsStore accountsStore;
 
     private final String password;
+    private volatile byte[] ephemeralBackupKey;
     private final CompletableFuture<String> urlFuture = new CompletableFuture<>();
     private final CompletableFuture<SecondaryProvisioningCipher.ProvisioningDecryptResult<ProvisionMessage>> messageFuture = new CompletableFuture<>();
     private final Closeable socketHandle;
@@ -101,13 +102,21 @@ public class ProvisioningManagerImpl implements ProvisioningManager, Closeable {
 
         password = KeyUtils.createPassword();
 
-        socketHandle = ProvisioningSocket.Companion.start(new ProvisioningSocket.Mode.Link(false),
+        // Advertise link-and-sync support (capability backup5), so the primary device offers to transfer the message
+        // history. signal-cli doesn't download the transfer archive itself, but hands the key to decrypt it to the
+        // caller (see getEphemeralBackupKey).
+        socketHandle = ProvisioningSocket.Companion.start(new ProvisioningSocket.Mode.Link(true),
                 serviceEnvironmentConfig.signalServiceConfiguration(),
                 (id, t) -> {
                     urlFuture.completeExceptionally(t);
                     messageFuture.completeExceptionally(t);
                 },
                 new ProvisioningBlock());
+    }
+
+    @Override
+    public byte[] getEphemeralBackupKey() {
+        return ephemeralBackupKey;
     }
 
     @Override
@@ -145,6 +154,7 @@ public class ProvisioningManagerImpl implements ProvisioningManager, Closeable {
             throw new IOException("Failed to decrypt provisioning message");
         }
         var msg = success.getMessage();
+        ephemeralBackupKey = msg.ephemeralBackupKey == null ? null : msg.ephemeralBackupKey.toByteArray();
 
         var number = msg.number;
         var aci = ACI.parseOrThrow(msg.aci, msg.aciBinary);

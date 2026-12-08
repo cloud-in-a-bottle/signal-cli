@@ -2496,6 +2496,10 @@
           "parameterTypes": []
         },
         {
+          "name": "ephemeralBackupKey",
+          "parameterTypes": []
+        },
+        {
           "name": "number",
           "parameterTypes": []
         }
