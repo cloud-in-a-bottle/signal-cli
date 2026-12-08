@@ -25,6 +25,9 @@ jobs:
     steps:
       - name: Download signal-cli build from CI workflow
         uses: actions/download-artifact@v8
+        with:
+          name: signal-cli-archive-${{ env.ARCHIVE_JAVA_VERSION }}
+          path: signal-cli-archive-${{ env.ARCHIVE_JAVA_VERSION }}
 
       - name: Get signal-cli version
         id: version
