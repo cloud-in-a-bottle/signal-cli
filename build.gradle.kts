@@ -64,9 +64,11 @@ dependencies {
     }
 }
 
-configurations.runtimeClasspath.configure {
-    attributes {
-        attribute(minified, true)
+listOf("runtimeClasspath", "nativeImageClasspath").forEach {
+    configurations.named(it) {
+        attributes {
+            attribute(minified, true)
+        }
     }
 }
 // Signal's jar has no Linux aarch64 library. There, one built from source is added to the resources instead (see
