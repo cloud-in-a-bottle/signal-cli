@@ -43,6 +43,11 @@ if [ "$1" == "build" ]; then
 
 elif [ "$1" == "native" ]; then
 
+	suffix=""
+	if [ "$(uname -m)" != "x86_64" ]; then
+		suffix="-$(uname -m)"
+	fi
+
 	./gradlew nativeCompile \
 		--no-daemon \
 		--max-workers=1 \
@@ -64,8 +69,8 @@ elif [ "$1" == "native" ]; then
 
 	chmod +x build/native/nativeCompile/signal-cli
 	reset_file_dates
-	tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -cf "build/signal-cli-${VERSION}-Linux-native.tar" -C build/native/nativeCompile signal-cli
-	gzip -n -9 "build/signal-cli-${VERSION}-Linux-native.tar"
+	tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -cf "build/signal-cli-${VERSION}-Linux-native${suffix}.tar" -C build/native/nativeCompile signal-cli
+	gzip -n -9 "build/signal-cli-${VERSION}-Linux-native${suffix}.tar"
 
 elif [ "$1" == "client" ]; then
 

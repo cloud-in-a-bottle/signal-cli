@@ -15,6 +15,7 @@ out/
 /bin/
 /test-config/
 /dist/
+/src/main/resources/libsignal_jni_*.so
 /github/
 man/*.1
 man/*.5

@@ -10777,6 +10777,9 @@
       "glob": "org/slf4j/impl/StaticLoggerBinder.class"
     },
     {
+      "glob": "org/sqlite/native/Linux/aarch64/libsqlitejdbc.so"
+    },
+    {
       "glob": "org/sqlite/native/Linux/x86_64/libsqlitejdbc.so"
     },
     {
