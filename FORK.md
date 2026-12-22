@@ -10,6 +10,8 @@ rebased onto each upstream release (and offered upstream).
   `backup5`), so the primary device offers to transfer its message history, and the JSON-RPC `finishLink` returns the
   `ephemeralBackupKey` the primary sent for decrypting the transfer archive. signal-cli doesn't fetch or import the
   archive; the caller does (`GET /v1/devices/transfer_archive`, authenticated as the new device).
+- **Linux aarch64.** A native binary for 64-bit ARM is built and released too. Signal doesn't publish libsignal's
+  library for it, so it's built from their source.
 - **CI.** Builds only the Java 25 archive and native binary; a tag like `v0.14.11-bottled.1` (upstream's version, then
   the fork's patch number) publishes them as a release, with `SHA256SUMS`. Upstream's container images and the Rust
   client aren't built.
@@ -20,5 +22,6 @@ rebased onto each upstream release (and offered upstream).
 git fetch upstream --tags
 git checkout -b bottled-<version> v<version>
 git cherry-pick <the fork's commits>   # from the previous bottled branch
+# if libsignal-version changed, update LIBSIGNAL_COMMIT in reproducible-builds/libsignal.Containerfile
 git tag v<version>-bottled.1 && git push origin bottled-<version> v<version>-bottled.1
 ```

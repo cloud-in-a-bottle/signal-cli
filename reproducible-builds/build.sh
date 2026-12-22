@@ -15,8 +15,26 @@ else
 	USER="--user $(id -u):$(id -g)"
 fi
 
+GRAALVM_AARCH64_TAG="25-ol9@sha256:35d6fc55a7dc70c7f29f1a6e1691fd2cf0dbadfffb43048bedf4aa54e1e21069"
+
 VERSION=$(sed -n 's/\s*version\s*=\s*"\(.*\)".*/\1/p' build.gradle.kts | tail -n1)
 echo "$VERSION" >dist/VERSION
+
+# On aarch64 only the native image is built (the jar is the same everywhere), with libsignal's library from source.
+case "$(uname -m)" in
+aarch64 | arm64)
+	$ENGINE build -t signal-cli:libsignal --build-arg LIBSIGNAL_VERSION="$(cat libsignal-version)" -f reproducible-builds/libsignal.Containerfile reproducible-builds
+	$ENGINE build -t signal-cli:native --build-arg GRAALVM_TAG="$GRAALVM_AARCH64_TAG" -f reproducible-builds/native.Containerfile .
+	git clean -Xfd -e '!/dist/' -e '!/dist/**' -e '!/github/' -e '!/github/**'
+	# shellcheck disable=SC2086
+	$ENGINE run --pull=never --rm -v "$(pwd)/src/main/resources":/dist:Z $USER signal-cli:libsignal
+	# shellcheck disable=SC2086
+	$ENGINE run --pull=never --rm -v "$(pwd)":/signal-cli:Z -e VERSION="$VERSION" $USER signal-cli:native
+	mv build/signal-cli-*-Linux-native-aarch64.tar.gz dist/
+	ls -lsh dist/
+	exit 0
+	;;
+esac
 
 # Build jar and schemas
 $ENGINE build -t signal-cli:build ${OVERRIDE_JAVA_VERSION:+--build-arg ZULU_TAG=$OVERRIDE_JAVA_VERSION} -f reproducible-builds/build.Containerfile .

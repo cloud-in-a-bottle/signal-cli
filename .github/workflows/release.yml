@@ -29,6 +29,11 @@ jobs:
           name: signal-cli-archive-${{ env.ARCHIVE_JAVA_VERSION }}
           path: signal-cli-archive-${{ env.ARCHIVE_JAVA_VERSION }}
 
+      - name: Download the aarch64 native build
+        uses: actions/download-artifact@v8
+        with:
+          name: signal-cli-archive-aarch64
+
       - name: Get signal-cli version
         id: version
         run: |
@@ -40,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           v="${{ steps.version.outputs.version }}"
-          sha256sum "signal-cli-$v.tar.gz" "signal-cli-$v-Linux-native.tar.gz" "signal-cli-$v-json-schemas.tar.gz" > SHA256SUMS
+          sha256sum "signal-cli-$v.tar.gz" "signal-cli-$v-Linux-native.tar.gz" "signal-cli-$v-Linux-native-aarch64.tar.gz" "signal-cli-$v-json-schemas.tar.gz" > SHA256SUMS
           gh release create "${{ github.ref_name }}" \
             --repo "${{ github.repository }}" \
             --title "${{ github.ref_name }}" \
@@ -48,5 +53,6 @@ jobs:
             --verify-tag \
             "signal-cli-${{ steps.version.outputs.version }}.tar.gz" \
             "signal-cli-${{ steps.version.outputs.version }}-Linux-native.tar.gz" \
+            "signal-cli-${{ steps.version.outputs.version }}-Linux-native-aarch64.tar.gz" \
             "signal-cli-${{ steps.version.outputs.version }}-json-schemas.tar.gz" \
             SHA256SUMS

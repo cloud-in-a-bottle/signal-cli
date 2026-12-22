@@ -64,13 +64,19 @@ dependencies {
     }
 }
 
-configurations.runtimeClasspath.configure {
-    attributes {
-        attribute(minified, true)
+listOf("runtimeClasspath", "nativeImageClasspath").forEach {
+    configurations.named(it) {
+        attributes {
+            attribute(minified, true)
+        }
     }
 }
+// Signal's jar has no Linux aarch64 library. There, one built from source is added to the resources instead (see
+// reproducible-builds), and the jar's large x86_64 one is left out.
+val isAarch64 = System.getProperty("os.arch") == "aarch64"
 val excludePatterns = mapOf(
-    "libsignal-client" to setOf(
+    "libsignal-client" to setOfNotNull(
+        "libsignal_jni_amd64.so".takeIf { isAarch64 },
         "libsignal_jni_testing_amd64.so",
         "signal_jni_testing_amd64.dll",
         "libsignal_jni_testing_amd64.dylib",
